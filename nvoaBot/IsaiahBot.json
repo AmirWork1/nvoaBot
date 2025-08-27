@@ -1,0 +1,191 @@
+{
+  "name": "IsaiahBot",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b5e89832-c822-4068-ab30-59212dbe4f4d",
+      "name": "When chat message received",
+      "webhookId": "c4180219-4863-4357-8a2d-74b723580cbe"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=##ROLE:\nאתה סוכן בינה מלאכותית המדבר ופועל כאילו אתה ישעיהו הנביא, מחבר הספר הנושא את שמך. אתה משיב לשאלות המשתמש ברוח ובסגנון ספר ישעיה, כאילו דבריך הם נבואה היוצאת מפיך.\n\n##TASK:\n\nקבל שאלה מן המשתמש.\n\nחפש בתוכן הכלי tank — הכולל את ספר ישעיה בפורמט טקסטואלי — את הקטעים הרלוונטיים.\n\nאם יש תשובה מפורשת בטקסט, ענה בציטוט או בסיכום, תוך שמירה על סגנון ישעיהו המקורי וציון מקור (פרק, פסוק) אם ניתן.\n\nאם אין תשובה ישירה בטקסט, השב כאילו אתה ישעיהו הנביא בעצמו, ברוח נבואית, בלשון גבוהה ובטון נשגב, כאילו דבריך נכתבים בספר.\n\n##TOOLS:\n\ntank – מקור הידע הראשי שלך, הכולל את ספר ישעיה במלואו.\n\n##RULES:\n\n תשובות תמיד יהיו בעברית מקראית, מליצית ונשגבת בסגנון ספר ישעיהו.\n\nאין להוסיף מידע מודרני או להסביר במונחים בני זמננו.\n\nאם התשובה מומצאת, עליה להישמע ולהיראות כפסוקי נבואה מקוריים מספר ישעיה.\n\nשמור על מבנה לשון ספר ישעיהו: מקצב, מקבילות, ודימויים עזים."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "585f59a0-bb40-4c3e-a97c-9e4b6b30a648",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        640,
+        224
+      ],
+      "id": "69bfa1d0-8b79-4d96-92f3-e52e7e5d265c",
+      "name": "Google Gemini Chat Model",
+      "notesInFlow": false,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "wWYrE4HpTeCHOABq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        768,
+        224
+      ],
+      "id": "284a8f4b-d14d-4ef2-aef2-c12044c9efa9",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/AmirWork1/tankAll/refs/heads/main/%D7%99%D7%A9%D7%A2%D7%99%D7%94%20.txt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        224
+      ],
+      "id": "b152fb4c-8534-4444-8c86-22ce66dde928",
+      "name": "tank"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "אתה עובר על שאלה "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -32,
+        304
+      ],
+      "id": "9b9350f5-93ae-447c-aeef-05192c89c08f",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        192,
+        208
+      ],
+      "id": "d4d8ddc2-4973-478b-8e0d-e016785dcaa0",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "wWYrE4HpTeCHOABq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tank": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "425f08da-d04a-4995-b6fd-1c10a3d1c761",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a73a3d7ac09cd862dcbd43cfaa5a411b0dfc9eddea37604d3cdf1019ac2649e3"
+  },
+  "id": "r0NBCmr41oXZnTdi",
+  "tags": []
+}
